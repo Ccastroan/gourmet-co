@@ -62,7 +62,15 @@ h1, h2, h3 {
 
 /* ===== Portada ===== */
 .portada {
-  background: linear-gradient(135deg, var(--rosa-claro), var(--amarillo-claro));
+  /* Primera capa: color suave detrás del texto. Segunda capa: la foto. */
+background:
+  linear-gradient(
+    90deg,
+    var(--rosa-claro) 0%,
+    rgba(247, 222, 218, 0.96) 40%,
+    rgba(247, 222, 218, 0.65) 100%
+  ),
+  url("/img/portada-pasteleria.png") center 50% / cover no-repeat;
   padding: 3.5rem 0;
   border-bottom: 3px solid var(--rosa);
 }
@@ -85,6 +93,14 @@ h1, h2, h3 {
   color: var(--texto-suave);
   max-width: 38rem;
   margin-bottom: 0;
+}
+.portada__foto{
+  display: block;
+  width: 100%;
+  height: clamp(11rem, 24vw, 18rem);/*La altura crece hasta un limite. */
+  object-fit: cover;
+  object-position: center 60%;
+  border-radius: 1rem;
 }
 
 /* ===== Tarjetas de producto ===== */

@@ -1,7 +1,4 @@
 /* ============================================================
-   COMPONENTE: Producto
-   Gourmet & Co. - DSY1104 Desarrollo Fullstack II
-
    Muestra un producto del catalogo como tarjeta.
 
    Propiedades (props) que recibe:
@@ -16,8 +13,8 @@
    Regla de negocio del caso: un producto con precio 0 corresponde a
    una degustacion sin costo y se muestra de forma distinta.
    ============================================================ */
-
-import { Card, Button, Badge } from "react-bootstrap";
+import { useState } from "react";
+import { Card, Button, Badge, Modal } from "react-bootstrap";
 
 /* Da formato al precio segun la regla de negocio.
    Se exporta aparte para poder probarla de forma aislada. */
@@ -44,6 +41,7 @@ function Producto({
   onAgregar
 }) {
   const esGratis = precio === 0;
+  const[fichaAbierta, setFichaAbierta] = useState(false);
 
   return (
     <Card className="producto h-100">
@@ -88,7 +86,50 @@ function Producto({
         >
           Agregar al carrito
         </Button>
+        <Button
+        variant="outline-dark"
+        className="mt-2"
+        onClick={() => setFichaAbierta(true)}>
+          Ver ficha
+          </Button>
       </Card.Body>
+      <Modal
+      show={fichaAbierta}
+      onHide={() => setFichaAbierta(false)}
+      aria-label= {'ficha de ${nombre}'}
+      centered
+      scrollable
+      >
+       <Modal.Header closeButton closeLabel="Cerrar ficha">
+    <Modal.Title as="h2">{nombre}</Modal.Title>
+  </Modal.Header>
+
+  <Modal.Body>
+    {imagen && (
+      <img
+        src={imagen}
+        alt={nombre}
+        className="producto__imagen rounded mb-3"
+      />
+    )}
+    <p className="producto__categoria">{categoria}</p>
+    <p>{descripcion}</p>
+    <p className="producto__precio">{formatearPrecio(precio)}</p>
+    {!disponible && <p>Producto sin stock por ahora.</p>}
+  </Modal.Body>
+
+  <Modal.Footer>
+    <Button
+      disabled={!disponible || !onAgregar}
+      onClick={() => {
+        onAgregar({ nombre, precio });
+        setFichaAbierta(false);
+      }}
+    >
+      Agregar al carrito
+    </Button>
+  </Modal.Footer>
+</Modal>
     </Card>
   );
 }

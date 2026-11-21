@@ -12,9 +12,9 @@
    Los productos con precio 0 (degustaciones) aparecen en la lista
    pero no suman al total.
    ============================================================ */
-
-import { Card, Button, ListGroup, Badge } from "react-bootstrap";
 import { formatearPrecio } from "./Producto";
+import { useState } from "react";
+import { Card, Button, ListGroup, Badge, Modal } from "react-bootstrap";
 
 /* Suma los precios de los items.
    Se exporta aparte para poder probarla sin dibujar nada. */
@@ -40,6 +40,7 @@ export function formatearTotal(monto) {
 }
 
 function Carrito({ items = [], onQuitar, onVaciar }) {
+  const [resumenAbierto, setResumenAbierto] = useState(false);
   const total = calcularTotal(items);
   const gratis = contarGratis(items);
 
@@ -90,17 +91,62 @@ function Carrito({ items = [], onQuitar, onVaciar }) {
             <p className="carrito__total">
               Total: <strong>{formatearTotal(total)}</strong>
             </p>
+<Button
+  variant="primary"
+  className="me-2"
+  onClick={() => setResumenAbierto(true)}
+>
+  Continuar pedido
+</Button>
 
-            <Button
-              variant="outline-danger"
-              size="sm"
-              onClick={() => onVaciar && onVaciar()}
-            >
-              Vaciar carrito
-            </Button>
+<Button
+  variant="outline-danger"
+  size="sm"
+  onClick={onVaciar}
+>
+  Vaciar carrito
+</Button>
           </Card.Body>
         </>
       )}
+      <Modal
+  show={resumenAbierto && items.length > 0}
+  onHide={() => setResumenAbierto(false)}
+  aria-labelledby="titulo-resumen"
+  centered
+  scrollable
+>
+  <Modal.Header closeButton closeLabel="Cerrar resumen">
+    <Modal.Title as="h2" id="titulo-resumen">
+      Revisa tu pedido
+    </Modal.Title>
+  </Modal.Header>
+
+  <Modal.Body>
+    <ListGroup variant="flush">
+      {items.map((item, indice) => (
+        <ListGroup.Item
+          key={indice}
+          className="d-flex justify-content-between gap-3"
+        >
+          <span>{item.nombre}</span>
+          <span>{formatearPrecio(item.precio)}</span>
+        </ListGroup.Item>
+      ))}
+    </ListGroup>
+
+    {/* Mostramos el mismo total que ya calculó el carrito. */}
+    <p className="carrito__total mt-3 mb-0">
+      Total del pedido: <strong>{formatearTotal(total)}</strong>
+    </p>
+  </Modal.Body>
+
+  <Modal.Footer>
+    <Button variant="outline-dark" onClick={() => setResumenAbierto(false)}>
+      Volver al carrito
+    </Button>
+  </Modal.Footer>
+</Modal>
     </Card>
   );
 }
