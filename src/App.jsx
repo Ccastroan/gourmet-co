@@ -13,7 +13,7 @@ import ListaProductos from "./components/ListaProductos";
 import Admin from "./components/Admin";
 import Carrito from "./components/Carrito";
 import Cuenta from "./components/Cuenta";
-import { obtenerProductos, obtenerCategorias, obtenerOfertas } from "./data/productos";
+import useProductos from "./hooks/useProductos";
 
 function App() {
 
@@ -30,8 +30,8 @@ function App() {
 
   /* Los productos vienen del archivo de datos.
      Como no cambian mientras la app corre, no hace falta estado. */
-  const productos = obtenerProductos();
-  const categorias = obtenerCategorias();
+const { productos, cargando, error }= useProductos();
+const categorias = [... new Set(productos.map((p) => p.categoria))];
 
   /* --- FUNCIONES QUE MODIFICAN EL ESTADO --- */
 
@@ -54,7 +54,7 @@ function App() {
 
  let productosVisibles = productos; // mostrar catalogo
  if(categoria === "Ofertas"){
-  productosVisibles = obtenerOfertas(); 
+  productosVisibles = productos.filter((p) => p.oferta === true); 
  } else if (categoria !== "todas"){
   productosVisibles = productos.filter((p) => p.categoria === categoria);
  }
@@ -147,11 +147,16 @@ function App() {
               ))}
             </div>
 
-            <ListaProductos
-              productos={productosVisibles}
-              titulo={categoria === "todas" ? "Todos los productos" : categoria}
-              onAgregar={agregarAlCarrito}
-            />
+           {cargando && <p role="status">Cargando catálogo…</p>}
+            {error && <p role="alert">No se pudo cargar el catálogo.</p>}
+
+            {!cargando && !error && (
+        <ListaProductos
+          productos={productosVisibles}
+          titulo={categoria === "todas" ? "Todos los productos" : categoria}
+          onAgregar={agregarAlCarrito}
+  />
+)}
           </Col>
 
           {/* Columna del carrito */}
