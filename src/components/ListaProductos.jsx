@@ -4,7 +4,6 @@
 
    Recibe un arreglo de productos y dibuja una tarjeta por cada
    uno usando el componente Producto.
-
    Props:
      - productos  (array)    lista a mostrar
      - titulo     (string)   opcional, encabezado de la seccion
@@ -36,6 +35,7 @@ function ListaProductos({ productos = [], titulo, onAgregar }) {
         {productos.map((p) => (
           <Col xs={12} sm={6} lg={3} key={p.id}>
             <Producto
+              id={p.id}
               nombre={p.nombre}
               imagen={p.imagen}
               precio={p.precio}

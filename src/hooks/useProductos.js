@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 
 // Hook personalizado: comparte la lógica de carga del catálogo entre el sitio y el panel.
-// Devuelve los productos y el estado de carga o error para que cada vista decida qué mostrar.
 export default function useProductos() {
   const [catalogo, setCatalogo] = useState({
     productos: [],
     cargando: true,
     error: false,
   });
+  // Cada vez que cambia, el catálogo se vuelve a pedir.
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     const controlador = new AbortController();
@@ -32,7 +33,11 @@ export default function useProductos() {
     cargarProductos();
     // Cancela la petición si se desmonta la vista antes de recibir la respuesta.
     return () => controlador.abort();
-  }, []);
+  }, [version]);
 
-  return catalogo;
+  function recargar() {
+    setVersion((actual) => actual + 1);
+  }
+
+  return { ...catalogo, recargar };
 }

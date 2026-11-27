@@ -9,7 +9,6 @@
      - descripcion (string)  opcional, texto breve
      - disponible  (boolean) opcional, por defecto true
      - onAgregar   (function) opcional, se ejecuta al presionar el boton
-
    Regla de negocio del caso: un producto con precio 0 corresponde a
    una degustacion sin costo y se muestra de forma distinta.
    ============================================================ */
@@ -32,6 +31,7 @@ export function formatearPrecio(precio) {
 }
 
 function Producto({
+  id,
   nombre,
   imagen,
   precio,
@@ -82,7 +82,7 @@ function Producto({
           variant="primary"
           className="producto__boton mt-auto"
           disabled={!disponible}
-          onClick={() => onAgregar && onAgregar({ nombre, precio })}
+          onClick={() => onAgregar && onAgregar({ id, nombre, precio })}
         >
           Agregar al carrito
         </Button>
@@ -122,7 +122,7 @@ function Producto({
     <Button
       disabled={!disponible || !onAgregar}
       onClick={() => {
-        onAgregar({ nombre, precio });
+        onAgregar({ id, nombre, precio });
         setFichaAbierta(false);
       }}
     >

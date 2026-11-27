@@ -1,9 +1,7 @@
 /* ============================================================
    COMPONENTE: Carrito
    Gourmet & Co. - DSY1104
-
    Muestra los productos agregados y el total a pagar.
-
    Props:
      - items      (array)    productos agregados
      - onQuitar   (function) se ejecuta al quitar un producto
@@ -14,7 +12,7 @@
    ============================================================ */
 import { formatearPrecio } from "./Producto";
 import { useState } from "react";
-import { Card, Button, ListGroup, Badge, Modal } from "react-bootstrap";
+import { Card, Button, ListGroup, Badge, Modal, Alert } from "react-bootstrap";
 
 /* Suma los precios de los items.
    Se exporta aparte para poder probarla sin dibujar nada. */
@@ -39,11 +37,31 @@ export function formatearTotal(monto) {
   });
 }
 
-function Carrito({ items = [], onQuitar, onVaciar }) {
+function Carrito({ items = [], onQuitar, onVaciar, onConfirmar }) {
   const [resumenAbierto, setResumenAbierto] = useState(false);
+  const [mensaje, setMensaje] = useState(null);
+  const [enviando, setEnviando] = useState(false);
   const total = calcularTotal(items);
   const gratis = contarGratis(items);
 
+  async function confirmar() {
+    setEnviando(true);
+    try {
+      await onConfirmar();
+      setResumenAbierto(false);
+      setMensaje({ tipo: "success", texto: "Pedido guardado correctamente." });
+    } catch (fallo) {
+      setMensaje({
+        tipo: "danger",
+        texto:
+          fallo.status === 401
+            ? "Inicia sesión en «Mi cuenta». Si ya habías entrado, vuelve a hacerlo."
+            : "No se pudo guardar el pedido. Revisa que los productos estén disponibles.",
+      });
+    } finally {
+      setEnviando(false);
+    }
+  }
   return (
     <Card className="carrito">
       <Card.Header as="h2" className="carrito__titulo">
@@ -52,6 +70,9 @@ function Carrito({ items = [], onQuitar, onVaciar }) {
           {items.length}
         </Badge>
       </Card.Header>
+            {mensaje && (
+        <Alert variant={mensaje.tipo} className="m-3">{mensaje.texto}</Alert>
+      )}
 
       {items.length === 0 ? (
         <Card.Body>
@@ -142,9 +163,17 @@ function Carrito({ items = [], onQuitar, onVaciar }) {
   </Modal.Body>
 
   <Modal.Footer>
+    {mensaje?.tipo === "danger" && (
+      <Alert variant="danger" className="w-100">{mensaje.texto}</Alert>
+    )}
     <Button variant="outline-dark" onClick={() => setResumenAbierto(false)}>
       Volver al carrito
     </Button>
+    {onConfirmar && (
+      <Button variant="dark" onClick={confirmar} disabled={enviando}>
+        {enviando ? "Guardando…" : "Confirmar pedido"}
+      </Button>
+    )}
   </Modal.Footer>
 </Modal>
     </Card>

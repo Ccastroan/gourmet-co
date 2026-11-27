@@ -10,9 +10,12 @@ import { useState } from "react";
 import { Container, Row, Col, Navbar, Nav, Button, Badge } from "react-bootstrap";
 
 import ListaProductos from "./components/ListaProductos";
-import Admin from "./components/Admin";
+import Pedidos from "./components/Pedidos";
+import PanelVendedor from "./components/PanelVendedor";
+import { api } from "./api";
 import Carrito from "./components/Carrito";
 import Cuenta from "./components/Cuenta";
+import GestionProductos from "./components/GestionProductos";
 import useProductos from "./hooks/useProductos";
 
 // Recupera la sesión si se recarga la página.
@@ -36,6 +39,7 @@ function App() {
 
    const [sesion, setSesion] = useState(leerSesion);
    const esAdmin = sesion?.rol === "ADMIN";
+   const esVendedor = sesion?.rol === "VENDEDOR";
 
   function cambiarSesion(nueva) {
     if (nueva) sessionStorage.setItem("sesion", JSON.stringify(nueva));
@@ -45,7 +49,7 @@ function App() {
 
   /* Los productos vienen del archivo de datos.
      Como no cambian mientras la app corre, no hace falta estado. */
-const { productos, cargando, error }= useProductos();
+const { productos, cargando, error, recargar } = useProductos();
 const categorias = [... new Set(productos.map((p) => p.categoria))];
 
   /* --- FUNCIONES QUE MODIFICAN EL ESTADO --- */
@@ -65,6 +69,22 @@ const categorias = [... new Set(productos.map((p) => p.categoria))];
     setCarrito([]);
   }
 
+    async function confirmarPedido() {
+    if (!sesion) {
+      throw Object.assign(new Error("Sin sesión"), { status: 401 });
+    }
+    // Agrupa el carrito: solo se envían IDs y cantidades.
+    const cantidades = {};
+    carrito.forEach((p) => {
+      cantidades[p.id] = (cantidades[p.id] ?? 0) + 1;
+    });
+    const lineas = Object.entries(cantidades).map(([id, cantidad]) => ({
+      productoId: Number(id),
+      cantidad,
+    }));
+    await api("/pedidos", { method: "POST", token: sesion.token, body: { lineas } });
+    vaciarCarrito();
+  }
   /* --- QUE PRODUCTOS SE MUESTRAN --- */
 
  let productosVisibles = productos; // mostrar catalogo
@@ -73,6 +93,17 @@ const categorias = [... new Set(productos.map((p) => p.categoria))];
  } else if (categoria !== "todas"){
   productosVisibles = productos.filter((p) => p.categoria === categoria);
  }
+   if (esVendedor) {
+    return (
+      <PanelVendedor
+        sesion={sesion}
+        productos={productos}
+        cargando={cargando}
+        error={error}
+        onSalir={() => cambiarSesion(null)}
+      />
+    );
+  }
   /* --- LO QUE SE DIBUJA --- */
 
   return (
@@ -96,7 +127,7 @@ const categorias = [... new Set(productos.map((p) => p.categoria))];
                 </Nav.Link>
               <Nav.Link href="#nosotros">Nosotros</Nav.Link>
               <Nav.Link href="#cuenta">Mi cuenta</Nav.Link>
-  {esAdmin && <Nav.Link href="#admin">Ventas</Nav.Link>}
+  {esAdmin && <Nav.Link href="#admin"> Órdenes</Nav.Link>}
               <Nav.Link href="#carrito">
                 Mi pedido <Badge bg="light" text="dark">{carrito.length}</Badge>
               </Nav.Link>
@@ -181,6 +212,7 @@ const categorias = [... new Set(productos.map((p) => p.categoria))];
                 items={carrito}
                 onQuitar={quitarDelCarrito}
                 onVaciar={vaciarCarrito}
+                onConfirmar={confirmarPedido}
               />
             </div>
           </Col>
@@ -224,7 +256,10 @@ const categorias = [... new Set(productos.map((p) => p.categoria))];
   </Container>
 </section>
 <Cuenta sesion={sesion} onCambiarSesion={cambiarSesion} />
-{esAdmin && <Admin />}
+{esAdmin && <Pedidos token={sesion.token} />}
+{esAdmin && (
+  <GestionProductos token={sesion.token} productos={productos} onCambio={recargar} />
+)}
       <footer className="pie">
         <Container>
           <p className="mb-1">

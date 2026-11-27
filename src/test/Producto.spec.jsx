@@ -2,7 +2,6 @@
    PRUEBAS UNITARIAS: componente Producto
    Gourmet & Co. - DSY1104
    ============================================================ */
-
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import Producto from "../components/Producto";
 
@@ -70,6 +69,7 @@ describe("Componente Producto", () => {
 
     render(
       <Producto
+        id={4}
         nombre="Chocolate 70% cacao"
         imagen="/img/prod-chocolate.jpg"
         precio={5490}
@@ -86,6 +86,7 @@ describe("Componente Producto", () => {
     expect(espiaAgregar).toHaveBeenCalled();
     expect(espiaAgregar).toHaveBeenCalledTimes(1);
     expect(espiaAgregar).toHaveBeenCalledWith({
+      id: 4,
       nombre: "Chocolate 70% cacao",
       precio: 5490
     });
