@@ -15,6 +15,15 @@ import Carrito from "./components/Carrito";
 import Cuenta from "./components/Cuenta";
 import useProductos from "./hooks/useProductos";
 
+// Recupera la sesión si se recarga la página.
+function leerSesion() {
+  try {
+    return JSON.parse(sessionStorage.getItem("sesion"));
+  } catch {
+    return null;
+  }
+}
+
 function App() {
 
   /* --- ESTADO --- */
@@ -25,8 +34,14 @@ function App() {
   // Categoria seleccionada. "todas" muestra el catalogo completo
   const [categoria, setCategoria] = useState("todas");
 
-  const [sesion, setSesion] = useState(null);
-  const esAdmin = sesion?.rol === "admin";
+   const [sesion, setSesion] = useState(leerSesion);
+   const esAdmin = sesion?.rol === "ADMIN";
+
+  function cambiarSesion(nueva) {
+    if (nueva) sessionStorage.setItem("sesion", JSON.stringify(nueva));
+    else sessionStorage.removeItem("sesion");
+    setSesion(nueva);
+  }
 
   /* Los productos vienen del archivo de datos.
      Como no cambian mientras la app corre, no hace falta estado. */
@@ -208,7 +223,7 @@ const categorias = [... new Set(productos.map((p) => p.categoria))];
     </Row>
   </Container>
 </section>
-<Cuenta sesion={sesion} onCambiarSesion={setSesion} />
+<Cuenta sesion={sesion} onCambiarSesion={cambiarSesion} />
 {esAdmin && <Admin />}
       <footer className="pie">
         <Container>

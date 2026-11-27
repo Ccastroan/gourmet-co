@@ -1,44 +1,51 @@
 import { useState } from "react";
-import { Alert, Button, Container, Form } from "react-bootstrap";
+import { Alert, Button, Form } from "react-bootstrap";
+import { api } from "../api";
 
+export default function Registro({ onCambiarSesion }) {
+  const [error, setError] = useState("");
 
-export default function Registro(){
-    const [validado, setValidado]= useState(false);
+  async function enviarFormulario(evento) {
+    evento.preventDefault();
+    const datos = new FormData(evento.currentTarget);
 
-    function enviarFormulario(evento){
-        evento.preventDefault();
-        setValidado(true);
+    try {
+      const respuesta = await api("/auth/registro", {
+        method: "POST",
+        body: {
+          nombre: datos.get("nombre"),
+          email: datos.get("correo"),
+          password: datos.get("clave"),
+        },
+      });
+      setError("");
+      onCambiarSesion(respuesta);
+    } catch (fallo) {
+      if (fallo.status === 409) setError("Ese correo ya está registrado.");
+      else if (fallo.status === 400) setError("Revisa los datos ingresados.");
+      else setError("No se pudo conectar con el servidor.");
     }
-    return (
-    <section id="registro" className="py-5 border-top">
-      <Container>
-        <h2>Registro</h2>
-        <Form
-          className="col-md-6"
-          onSubmit={enviarFormulario}
-          onChange={() => setValidado(false)}
-        >
-          <Form.Group className="mb-3" controlId="registro-nombre">
-            <Form.Label>Nombre</Form.Label>
-            <Form.Control name="nombre" required />
-          </Form.Group>
+  }
 
-          <Form.Group className="mb-3" controlId="registro-correo">
-            <Form.Label>Correo electrónico</Form.Label>
-            <Form.Control name="correo" type="email" required />
-          </Form.Group>
+  return (
+    <Form className="col-md-6" onSubmit={enviarFormulario}>
+      <Form.Group className="mb-3" controlId="registro-nombre">
+        <Form.Label>Nombre</Form.Label>
+        <Form.Control name="nombre" required />
+      </Form.Group>
 
-          <Button type="submit" variant="dark">
-            Registrarme
-          </Button>
+      <Form.Group className="mb-3" controlId="registro-correo">
+        <Form.Label>Correo electrónico</Form.Label>
+        <Form.Control name="correo" type="email" required />
+      </Form.Group>
 
-          {validado && (
-            <Alert variant="success" className="mt-3">
-              Formulario validado para la demostración.
-            </Alert>
-          )}
-        </Form>
-      </Container>
-    </section>
+      <Form.Group className="mb-3" controlId="registro-clave">
+        <Form.Label>Contraseña (mínimo 6 caracteres)</Form.Label>
+        <Form.Control name="clave" type="password" minLength={6} autoComplete="new-password" required />
+      </Form.Group>
+
+      {error && <Alert variant="danger">{error}</Alert>}
+      <Button type="submit" variant="dark">Registrarme</Button>
+    </Form>
   );
 }

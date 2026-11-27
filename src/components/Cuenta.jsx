@@ -1,45 +1,29 @@
 import { useState } from "react";
 import { Alert, Button, Container, Form, Tab, Tabs } from "react-bootstrap";
 import Registro from "./Registro";
-import { clientesDemo } from "../data/adminDemo";
-
-// Cuentas públicas de prueba para ensayar la presentación.
-const cuentasDemo = [
-  {
-    nombre: "Administración Gourmet & Co.",
-    correo: "admin@example.com",
-    clave: "Admin123",
-    rol: "admin",
-  },
-  {
-    ...clientesDemo.find((cliente) => cliente.id === 1),
-    clave: "ClienteD1",
-    rol: "cliente",
-  },
-];
+import { api } from "../api";
 
 export default function Cuenta({ sesion, onCambiarSesion }) {
   const [error, setError] = useState("");
 
-  function iniciarSesion(evento) {
+  async function iniciarSesion(evento) {
     evento.preventDefault();
-
-    // FormData recoge lo escrito en los campos del formulario.
     const datos = new FormData(evento.currentTarget);
-    const correo = datos.get("correo").trim().toLowerCase();
-    const clave = datos.get("clave");
 
-    const cuenta = cuentasDemo.find(
-      (c) => c.correo === correo && c.clave === clave
-    );
-
-    if (!cuenta) {
-      setError("El correo o la contraseña son incorrectos.");
-      return;
+    try {
+      const respuesta = await api("/auth/login", {
+        method: "POST",
+        body: { email: datos.get("correo"), password: datos.get("clave") },
+      });
+      setError("");
+      onCambiarSesion(respuesta);
+    } catch (fallo) {
+      setError(
+        fallo.status === 401
+          ? "El correo o la contraseña son incorrectos."
+          : "No se pudo conectar con el servidor."
+      );
     }
-
-    setError("");
-    onCambiarSesion({ nombre: cuenta.nombre, rol: cuenta.rol });
   }
 
   return (
@@ -48,7 +32,9 @@ export default function Cuenta({ sesion, onCambiarSesion }) {
 
       {sesion ? (
         <>
-          <p>Sesión iniciada como <strong>{sesion.nombre}</strong>.</p>
+          <p>
+            Sesión iniciada como <strong>{sesion.nombre}</strong> ({sesion.rol}).
+          </p>
           <Button variant="outline-dark" onClick={() => onCambiarSesion(null)}>
             Cerrar sesión
           </Button>
@@ -73,7 +59,7 @@ export default function Cuenta({ sesion, onCambiarSesion }) {
           </Tab>
 
           <Tab eventKey="crear" title="Crear cuenta">
-            <Registro />
+            <Registro onCambiarSesion={onCambiarSesion} />
           </Tab>
         </Tabs>
       )}
