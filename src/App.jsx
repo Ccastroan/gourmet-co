@@ -6,7 +6,7 @@
    Los hijos avisan hacia arriba ejecutando las funciones que les paso.
    ============================================================ */
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Container, Row, Col, Navbar, Nav, Button, Badge } from "react-bootstrap";
 
 import ListaProductos from "./components/ListaProductos";
@@ -17,6 +17,7 @@ import Carrito from "./components/Carrito";
 import Cuenta from "./components/Cuenta";
 import GestionProductos from "./components/GestionProductos";
 import useProductos from "./hooks/useProductos";
+import useRenovarSesion from "./hooks/useRenovarSesion";
 
 // Recupera la sesión si se recarga la página.
 function leerSesion() {
@@ -41,11 +42,15 @@ function App() {
    const esAdmin = sesion?.rol === "ADMIN";
    const esVendedor = sesion?.rol === "VENDEDOR";
 
-  function cambiarSesion(nueva) {
+  // useCallback evita crear una función distinta en cada dibujo.
+  const cambiarSesion = useCallback((nueva) => {
     if (nueva) sessionStorage.setItem("sesion", JSON.stringify(nueva));
     else sessionStorage.removeItem("sesion");
     setSesion(nueva);
-  }
+  }, []);
+
+  // Renueva el token antes de que venza y cierra la sesión cuando vence.
+  useRenovarSesion(sesion, cambiarSesion);
 
   /* Los productos vienen del archivo de datos.
      Como no cambian mientras la app corre, no hace falta estado. */
